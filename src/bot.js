@@ -42,14 +42,18 @@ let me;
 function helpText() {
   const u = me ? `@${me.username}` : "@bot";
   return [
-    "Salom! Men o'zbek lotin matnini kirillchaga o'giraman (va aksincha).",
+    "Salom! Men o'zbek matnini lotinchadan kirillchaga va kirillchadan lotinchaga o'giraman. Qaysi yozuvda yozganingizni o'zim aniqlayman.",
     "",
     "Istalgan chatda shunday yozing:",
-    `${u} Assalomu alaykum, yaxshimisiz?`,
+    `${u} Salom dunyo`,
     "",
-    "Ochilgan popupdagi variantni bossangiz, kirillcha matn xabar bo'lib ketadi.",
+    "Yoki kirillchada:",
     "",
-    "Shu yerga ham matn yuborsangiz, o'girib qaytaraman.",
+    `${u} Салом дунё`,
+    "",
+    "Ochilgan popupdagi variantni bossangiz, o'girilgan matn xabar bo'lib ketadi.",
+    "",
+    "Shu yerga matn yuborsangiz ham, o'girib qaytaraman.",
   ].join("\n");
 }
 
