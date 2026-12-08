@@ -4,6 +4,7 @@
 // Tashqi kutubxonasiz: Telegram Bot API + long polling (Node 18+ fetch).
 
 import { buildInlineAnswer, convert } from "./convert.js";
+import { createRateLimiter } from "./rateLimit.js";
 
 const TOKEN = process.env.BOT_TOKEN;
 if (!TOKEN) {
@@ -12,13 +13,19 @@ if (!TOKEN) {
 }
 
 const API = `https://api.telegram.org/bot${TOKEN}`;
+const POLL_TIMEOUT_S = 50; // getUpdates long polling
+const REQUEST_TIMEOUT_MS = 10_000; // boshqa barcha so'rovlar
 
-async function call(method, params = {}, signal) {
+// To'xtatish signali (SIGINT/SIGTERM) — barcha so'rovlarni darhol bekor qiladi.
+const shutdown = new AbortController();
+
+// Har bir so'rovning vaqt chegarasi bor: tarmoq "osilib" qolsa, so'rov abadiy kutmaydi.
+async function call(method, params = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
   const res = await fetch(`${API}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(params),
-    signal,
+    signal: AbortSignal.any([shutdown.signal, AbortSignal.timeout(timeoutMs)]),
   });
   const data = await res.json();
   if (!data.ok) {
@@ -57,9 +64,14 @@ async function handleInlineQuery(q) {
   });
 }
 
+// Shaxsiy chat: bitta foydalanuvchi ketma-ket 5 ta, keyin soniyasiga 1 ta xabar.
+// Ortiqchasi jimgina tashlanadi — spam boshqalarning javoblarini sekinlashtirmasin.
+const dmLimiter = createRateLimiter({ capacity: 5, refillPerSec: 1 });
+
 async function handleMessage(msg) {
   // Faqat shaxsiy chat: guruhlarda bot inline orqali ishlatiladi.
   if (msg.chat.type !== "private" || typeof msg.text !== "string") return;
+  if (!dmLimiter.allow(msg.from?.id ?? msg.chat.id)) return;
 
   if (msg.text.startsWith("/start") || msg.text.startsWith("/help")) {
     await call("sendMessage", {
@@ -90,13 +102,13 @@ async function handleUpdate(u) {
   }
 }
 
-const controller = new AbortController();
 let running = true;
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => {
     console.log("\nTo'xtatilmoqda...");
     running = false;
-    controller.abort();
+    shutdown.abort();
+    dmLimiter.stop();
   });
 }
 
@@ -117,8 +129,8 @@ async function main() {
     try {
       const updates = await call(
         "getUpdates",
-        { offset, timeout: 50, allowed_updates: ["inline_query", "message"] },
-        controller.signal
+        { offset, timeout: POLL_TIMEOUT_S, allowed_updates: ["inline_query", "message"] },
+        (POLL_TIMEOUT_S + 10) * 1000 // Telegram 50s ushlab turadi, +10s zaxira
       );
       for (const u of updates) {
         offset = u.update_id + 1;

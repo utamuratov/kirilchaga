@@ -11,6 +11,8 @@ EnvironmentFile=/var/www/kirilchaga/.env
 ExecStart=/usr/bin/node src/bot.js
 Restart=always
 RestartSec=5
+# Xotira chegarasi: biror sababdan to'lib ketsa, systemd botni qayta ishga tushiradi
+MemoryMax=256M
 
 # Xavfsizlik: alohida vaqtinchalik foydalanuvchi, tizimga yozish huquqi yo'q
 DynamicUser=yes
