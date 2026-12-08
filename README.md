@@ -80,6 +80,7 @@ cd /var/www/kirilchaga && git pull && sudo systemctl restart kirilchaga
 
 ```
 src/transliterate.js  — lotin ↔ kirill qoidalari
+src/exceptions.js     — istisno so'zlar lug'ati (kompyuter, oktabr, sirk...); yangi so'z shu yerga
 src/convert.js        — yo'nalishni aniqlash + inline javob qurish
 src/bot.js            — Telegram Bot API, long polling
 test/                 — testlar
