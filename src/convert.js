@@ -34,14 +34,14 @@ function helpResult(botUsername) {
     type: "article",
     id: "help",
     title: "Lotinchadan kirillchaga va kirillchadan lotinchaga",
-    description: "Misol: Salom dunyo → Салом дунё\nСалом дунё → Salom dunyo",
+    description: "Misol: Assalomu alaykum! → Ассалому алайкум!\nАссалому алайкум! → Assalomu alaykum!",
     ...THUMB,
     input_message_content: {
       message_text: [
         "Lotinchani kirillchaga va kirillchani lotinchaga o'giraman.",
         "",
-        `Istalgan chatda yozing: ${u} Salom dunyo`,
-        "Popupdagi variantni bossangiz, «Салом дунё» yuboriladi.",
+        `Istalgan chatda yozing: ${u} Assalomu alaykum!`,
+        "Popupdagi variantni bossangiz, «Ассалому алайкум!» yuboriladi.",
       ].join("\n"),
     },
   };

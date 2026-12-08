@@ -66,7 +66,7 @@ test("inline: bo'sh so'rov — yo'riqnoma, misol va logo", () => {
   assert.equal(r.id, "help");
   assert.match(r.description, /Misol:/);
   assert.equal(r.thumbnail_url, LOGO_URL);
-  assert.match(r.input_message_content.message_text, /@kirilchaga_bot Salom dunyo/);
+  assert.match(r.input_message_content.message_text, /@kirilchaga_bot Assalomu alaykum!/);
   assert.equal(a.button.start_parameter, "help");
 });
 
