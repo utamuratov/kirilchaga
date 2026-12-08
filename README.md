@@ -47,31 +47,11 @@ nginx kerak emas: bot long polling bilan ishlaydi, tashqaridan port ochilmaydi.
 Node.js 22.9+ kerak (`node -v`). Agar `which node` `/usr/bin/node` dan boshqa yo'l bersa
 (masalan nvm), `deploy/kirilchaga.service` dagi `ExecStart` ni shu yo'lga o'zgartiring.
 
-Repo private, shuning uchun server GitHub'ga deploy key orqali kiradi (faqat o'qish huquqi).
-
-1) Serverda kalit yaratish:
-
-```bash
-ssh-keygen -t ed25519 -C "kirilchaga-server" -f ~/.ssh/kirilchaga_deploy -N ""
-cat >> ~/.ssh/config <<'EOF'
-
-Host github-kirilchaga
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/kirilchaga_deploy
-  IdentitiesOnly yes
-EOF
-cat ~/.ssh/kirilchaga_deploy.pub
-```
-
-2) Chiqqan `ssh-ed25519 ...` qatorini GitHub → repo → Settings → Deploy keys → Add deploy key ga qo'ying
-(«Allow write access» belgilanmasin).
-
-3) Serverda (bir marta):
+Serverda (bir marta):
 
 ```bash
 sudo mkdir -p /var/www/kirilchaga && sudo chown $USER: /var/www/kirilchaga
-git clone git@github-kirilchaga:utamuratov/kirilchaga.git /var/www/kirilchaga
+git clone https://github.com/utamuratov/kirilchaga.git /var/www/kirilchaga
 cd /var/www/kirilchaga
 
 # Token: ochilgan oynaga BOT_TOKEN=... ni yozing, Ctrl+O, Enter, Ctrl+X
