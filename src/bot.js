@@ -51,7 +51,10 @@ const shareKeyboard = {
 };
 
 async function handleInlineQuery(q) {
-  await call("answerInlineQuery", { inline_query_id: q.id, ...buildInlineAnswer(q.query) });
+  await call("answerInlineQuery", {
+    inline_query_id: q.id,
+    ...buildInlineAnswer(q.query, { botUsername: me?.username }),
+  });
 }
 
 async function handleMessage(msg) {

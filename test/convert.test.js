@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { convert, buildInlineAnswer } from "../src/convert.js";
+import { convert, buildInlineAnswer, LOGO_URL } from "../src/convert.js";
 
 test("lotin → kirill", () => {
   assert.equal(convert("Assalomu alaykum").result, "Ассалому алайкум");
@@ -59,9 +59,14 @@ test("kirill → lotin istisnolar", () => {
   assert.equal(lat("объект, Васильев"), "obyekt, Vasilyev");
 });
 
-test("inline: bo'sh so'rov — natija yo'q, yordam tugmasi bor", () => {
-  const a = buildInlineAnswer("   ");
-  assert.deepEqual(a.results, []);
+test("inline: bo'sh so'rov — yo'riqnoma, misol va logo", () => {
+  const a = buildInlineAnswer("   ", { botUsername: "kirilchaga_bot" });
+  assert.equal(a.results.length, 1);
+  const r = a.results[0];
+  assert.equal(r.id, "help");
+  assert.match(r.description, /Misol:/);
+  assert.equal(r.thumbnail_url, LOGO_URL);
+  assert.match(r.input_message_content.message_text, /@kirilchaga_bot Salom dunyo/);
   assert.equal(a.button.start_parameter, "help");
 });
 
@@ -70,6 +75,14 @@ test("inline: article natija, bosilganda kirillcha yuboriladi", () => {
   assert.equal(a.results.length, 1);
   const r = a.results[0];
   assert.equal(r.type, "article");
-  assert.equal(r.title, "Кириллча");
+  assert.equal(r.title, "Кириллчага ўгириш");
+  assert.equal(r.description, "салом дунё");
+  assert.equal(r.thumbnail_url, LOGO_URL);
   assert.equal(r.input_message_content.message_text, "салом дунё");
+});
+
+test("inline: kirillcha matn → lotincha variant", () => {
+  const r = buildInlineAnswer("Салом дунё").results[0];
+  assert.equal(r.title, "Lotinchaga o'girish");
+  assert.equal(r.input_message_content.message_text, "Salom dunyo");
 });

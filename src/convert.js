@@ -1,5 +1,11 @@
 import { toCyrillic, toLatin, isMostlyCyrillic } from "./transliterate.js";
 
+// Popupda chap tomonda chiqadigan logo (repo public bo'lgani uchun GitHub'dan olinadi).
+export const LOGO_URL =
+  "https://raw.githubusercontent.com/utamuratov/kirilchaga/main/assets/logo.png";
+
+const THUMB = { thumbnail_url: LOGO_URL, thumbnail_width: 240, thumbnail_height: 240 };
+
 // Matn yo'nalishini aniqlab, o'giradi.
 export function convert(text) {
   const toLat = isMostlyCyrillic(text);
@@ -10,8 +16,8 @@ export function convert(text) {
 }
 
 const TITLES = {
-  cyrillic: "Кириллча",
-  latin: "Lotincha",
+  cyrillic: "Кириллчага ўгириш",
+  latin: "Lotinchaga o'girish",
 };
 
 function shorten(s, max = 120) {
@@ -19,15 +25,35 @@ function shorten(s, max = 120) {
   return oneLine.length > max ? oneLine.slice(0, max - 1) + "…" : oneLine;
 }
 
+// Bo'sh so'rovda: bot nima qilishini va misolni ko'rsatadi.
+function helpResult(botUsername) {
+  const u = botUsername ? `@${botUsername}` : "@bot";
+  return {
+    type: "article",
+    id: "help",
+    title: "Lotinchadan kirillchaga va kirillchadan lotinchaga",
+    description: "Misol: Salom dunyo → Салом дунё\nСалом дунё → Salom dunyo",
+    ...THUMB,
+    input_message_content: {
+      message_text: [
+        "Lotinchani kirillchaga va kirillchani lotinchaga o'giraman.",
+        "",
+        `Istalgan chatda yozing: ${u} Salom dunyo`,
+        "Popupdagi variantni bossangiz, «Салом дунё» yuboriladi.",
+      ].join("\n"),
+    },
+  };
+}
+
 // inline_query uchun answerInlineQuery parametrlarini quradi.
-export function buildInlineAnswer(query) {
+export function buildInlineAnswer(query, { botUsername } = {}) {
   const text = (query ?? "").trim();
 
   if (!text) {
     return {
-      results: [],
+      results: [helpResult(botUsername)],
       cache_time: 300,
-      button: { text: "Lotincha yozing — kirillcha chiqadi", start_parameter: "help" },
+      button: { text: "Qanday ishlatiladi?", start_parameter: "help" },
     };
   }
 
@@ -39,6 +65,7 @@ export function buildInlineAnswer(query) {
         id: target,
         title: TITLES[target],
         description: shorten(result),
+        ...THUMB,
         input_message_content: { message_text: result },
       },
     ],
