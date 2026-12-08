@@ -1,8 +1,10 @@
 import { toCyrillic, toLatin, isMostlyCyrillic } from "./transliterate.js";
 
 // Popupda chap tomonda chiqadigan logo (repo public bo'lgani uchun GitHub'dan olinadi).
+// JPEG: shaffof PNG popupda chiqmadi. Rasm o'zgarsa, fayl nomini ham o'zgartiring —
+// Telegram rasmni URL bo'yicha keshlaydi.
 export const LOGO_URL =
-  "https://raw.githubusercontent.com/utamuratov/kirilchaga/main/assets/logo.png";
+  "https://raw.githubusercontent.com/utamuratov/kirilchaga/main/assets/logo.jpg";
 
 const THUMB = { thumbnail_url: LOGO_URL, thumbnail_width: 240, thumbnail_height: 240 };
 
