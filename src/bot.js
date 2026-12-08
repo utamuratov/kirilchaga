@@ -44,7 +44,8 @@ function helpText() {
   return [
     "Salom! Men o'zbek matnini lotinchadan kirillchaga va kirillchadan lotinchaga o'giraman. Qaysi yozuvda yozganingizni o'zim aniqlayman.",
     "",
-    "Istalgan chatda shunday yozing:",
+    "<b>1. Istalgan chatda</b>",
+    "Xabar yozish joyiga meni chaqiring:",
     `<code>${u} Assalomu alaykum!</code>`,
     "",
     "Yoki kirillchada:",
@@ -52,7 +53,13 @@ function helpText() {
     "",
     "Ochilgan popupdagi variantni bossangiz, o'girilgan matn xabar bo'lib ketadi.",
     "",
-    "Shu yerga matn yuborsangiz ham, o'girib qaytaraman.",
+    "<b>2. Shu chatda</b>",
+    "Menga istalgan matnni yuboring: lotincha bo'lsa kirillchaga, kirillcha bo'lsa lotinchaga o'girib qaytaraman. Uzun matnlar uchun qulay.",
+    "",
+    "<b>Bilib qo'ying</b>",
+    "• Havolalar, @username va email o'zgarmaydi.",
+    "• kompyuter, oktabr, sirk kabi o'zlashma so'zlar ham to'g'ri yoziladi.",
+    "• Popupda matn 256 belgigacha. Uzunroq matnni shu yerga yuboring.",
   ].join("\n");
 }
 
