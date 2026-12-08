@@ -8,11 +8,36 @@ export const LOGO_URL =
 
 const THUMB = { thumbnail_url: LOGO_URL, thumbnail_width: 240, thumbnail_height: 240 };
 
+// O'girilmaydigan qismlar: havola, email, @username, domen (kun.uz, t.me/...).
+// Oxiridagi tinish belgisi (nuqta, vergul...) havolaga qo'shilmaydi.
+const END = String.raw`(?=[.,!?;:)»"']*(?:\s|$))`;
+const PROTECTED = new RegExp(
+  [
+    String.raw`(?:https?:\/\/|www\.)\S+?${END}`,
+    String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`,
+    String.raw`@\w+`,
+    String.raw`\b[\w-]+(?:\.[\w-]+)*\.(?:uz|com|ru|org|net|me|io|info|edu|gov|app|dev)\b(?:\/\S*?${END})?`,
+  ].join("|"),
+  "gi"
+);
+
+// Himoyalangan qismlarni o'z holicha qoldirib, qolganini fn bilan o'giradi.
+function convertOutsideProtected(text, fn) {
+  let out = "";
+  let last = 0;
+  for (const m of text.matchAll(PROTECTED)) {
+    out += fn(text.slice(last, m.index)) + m[0];
+    last = m.index + m[0].length;
+  }
+  return out + fn(text.slice(last));
+}
+
 // Matn yo'nalishini aniqlab, o'giradi.
 export function convert(text) {
-  const toLat = isMostlyCyrillic(text);
+  // Yo'nalish faqat oddiy matn bo'yicha aniqlanadi: lotincha havola kirillcha gapni buzmasin.
+  const toLat = isMostlyCyrillic(text.replace(PROTECTED, " "));
   return {
-    result: toLat ? toLatin(text) : toCyrillic(text),
+    result: convertOutsideProtected(text, toLat ? toLatin : toCyrillic),
     target: toLat ? "latin" : "cyrillic",
   };
 }

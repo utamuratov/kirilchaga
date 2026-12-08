@@ -74,9 +74,12 @@ const dmLimiter = createRateLimiter({ capacity: 5, refillPerSec: 1 });
 async function handleMessage(msg) {
   // Faqat shaxsiy chat: guruhlarda bot inline orqali ishlatiladi.
   if (msg.chat.type !== "private" || typeof msg.text !== "string") return;
+  // Botning o'z popupidan yuborilgan xabar («via @bot») — uni qayta o'girish ma'nosiz.
+  if (msg.via_bot && msg.via_bot.id === me?.id) return;
   if (!dmLimiter.allow(msg.from?.id ?? msg.chat.id)) return;
 
-  if (msg.text.startsWith("/start") || msg.text.startsWith("/help")) {
+  // Har qanday komanda (/start, /help, noma'lum /...) — o'girilmaydi, yo'riqnoma ko'rsatiladi.
+  if (msg.text.startsWith("/")) {
     await call("sendMessage", {
       chat_id: msg.chat.id,
       text: helpText(),

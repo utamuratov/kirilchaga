@@ -59,6 +59,33 @@ test("kirill → lotin istisnolar", () => {
   assert.equal(lat("объект, Васильев"), "obyekt, Vasilyev");
 });
 
+test("username, havola, email o'girilmaydi", () => {
+  assert.equal(
+    lat("Istalgan chatda yozing: @kirilchagabot Assalomu alaykum!"),
+    "Исталган чатда ёзинг: @kirilchagabot Ассалому алайкум!"
+  );
+  assert.equal(lat("kun.uz saytida o'qidim."), "kun.uz сайтида ўқидим.");
+  assert.equal(
+    lat("Havola: https://t.me/kirilchagabot?start=help, rahmat"),
+    "Ҳавола: https://t.me/kirilchagabot?start=help, раҳмат"
+  );
+  assert.equal(lat("Yozing: www.google.com."), "Ёзинг: www.google.com.");
+  assert.equal(lat("pochta: ali.valiyev@gmail.com"), "почта: ali.valiyev@gmail.com");
+  assert.equal(lat("t.me/durov kanali"), "t.me/durov канали");
+});
+
+test("kirillcha matnda lotincha havola yo'nalishni buzmaydi", () => {
+  const r = convert("Батафсил: https://kun.uz/news/2021/01/31/yumshatish-belgili-sozlar");
+  assert.equal(r.target, "latin");
+  assert.equal(r.result, "Batafsil: https://kun.uz/news/2021/01/31/yumshatish-belgili-sozlar");
+  assert.equal(lat("@kirilchagabot Ассалому алайкум!"), "@kirilchagabot Assalomu alaykum!");
+});
+
+test("oddiy nuqta va so'zlar himoyaga tushmaydi", () => {
+  assert.equal(lat("Salom. Bugun yaxshi kun."), "Салом. Бугун яхши кун.");
+  assert.equal(lat("Uzum bozori"), "Узум бозори");
+});
+
 test("inline: bo'sh so'rov — yo'riqnoma, misol va logo", () => {
   const a = buildInlineAnswer("   ", { botUsername: "kirilchaga_bot" });
   assert.equal(a.results.length, 1);
