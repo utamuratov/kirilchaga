@@ -1,0 +1,23 @@
+[Unit]
+Description=Kirilchaga Telegram inline bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/kirilchaga
+# Tokenni systemd o'zi (root sifatida) o'qiydi, shuning uchun .env faqat root uchun (600) bo'lishi mumkin.
+EnvironmentFile=/var/www/kirilchaga/.env
+ExecStart=/usr/bin/node src/bot.js
+Restart=always
+RestartSec=5
+
+# Xavfsizlik: alohida vaqtinchalik foydalanuvchi, tizimga yozish huquqi yo'q
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

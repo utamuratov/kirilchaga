@@ -1,0 +1,15 @@
+{
+  "name": "kirilchaga",
+  "version": "1.0.0",
+  "description": "Telegram inline bot: o'zbek lotin matnini kirillchaga o'giradi",
+  "type": "module",
+  "main": "src/bot.js",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/bot.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
