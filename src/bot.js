@@ -45,11 +45,10 @@ function helpText() {
     "Salom! Men o'zbek matnini lotinchadan kirillchaga va kirillchadan lotinchaga o'giraman. Qaysi yozuvda yozganingizni o'zim aniqlayman.",
     "",
     "Istalgan chatda shunday yozing:",
-    `${u} Salom dunyo`,
+    `<code>${u} Salom dunyo</code>`,
     "",
     "Yoki kirillchada:",
-    "",
-    `${u} Салом дунё`,
+    `<code>${u} Салом дунё</code>`,
     "",
     "Ochilgan popupdagi variantni bossangiz, o'girilgan matn xabar bo'lib ketadi.",
     "",
@@ -81,6 +80,7 @@ async function handleMessage(msg) {
     await call("sendMessage", {
       chat_id: msg.chat.id,
       text: helpText(),
+      parse_mode: "HTML", // <code> — bosilganda nusxalanadi. Matn statik, username faqat [A-Za-z0-9_]
       reply_markup: shareKeyboard,
     });
     return;
