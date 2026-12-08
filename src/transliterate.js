@@ -1,6 +1,6 @@
 // ============================================================
 //  O'zbek lotin ↔ kirill transliteratsiyasi
-//  Manba: kiril-lotin-chrome-extension/cyrillic-to-latin.js
+//  Bir xil kod: kiril-lotin-chrome-extension (cyrillic-to-latin.js) — o'zgartirsangiz, ikkalasini ham yangilang
 // ============================================================
 
 import { LATIN_TO_CYRILLIC, CYRILLIC_TO_LATIN } from "./exceptions.js";
