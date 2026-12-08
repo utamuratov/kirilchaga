@@ -1,4 +1,4 @@
-import { toCyrillic, toLatin, isMostlyCyrillic } from "./transliterate.js";
+import { toCyrillic, toLatin, toNewLatin, isMostlyCyrillic } from "./transliterate.js";
 
 // Popupda chap tomonda chiqadigan logo (repo public bo'lgani uchun GitHub'dan olinadi).
 // JPEG: shaffof PNG popupda chiqmadi. Rasm o'zgarsa, fayl nomini ham o'zgartiring —
@@ -39,12 +39,19 @@ export function convert(text) {
   return {
     result: convertOutsideProtected(text, toLat ? toLatin : toCyrillic),
     target: toLat ? "latin" : "cyrillic",
+    // Yangi lotin alifbosidagi variant (Ö, Ğ, Ş, Ç): kirillchadan — to'g'ridan-to'g'ri,
+    // lotinchadan — eski harflarni almashtirib.
+    modern: convertOutsideProtected(
+      text,
+      toLat ? (t) => toLatin(t, { modern: true }) : toNewLatin
+    ),
   };
 }
 
 const TITLES = {
   cyrillic: "Кириллчага ўгириш",
   latin: "Lotinchaga o'girish",
+  modern: "Yangi lotin alifbosida (Ö, Ğ, Ş, Ç)",
 };
 
 function shorten(s, max = 120) {
@@ -84,18 +91,20 @@ export function buildInlineAnswer(query, { botUsername } = {}) {
     };
   }
 
-  const { result, target } = convert(text);
-  return {
-    results: [
-      {
-        type: "article",
-        id: target,
-        title: TITLES[target],
-        description: shorten(result),
-        ...THUMB,
-        input_message_content: { message_text: result },
-      },
-    ],
-    cache_time: 30,
-  };
+  const { result, target, modern } = convert(text);
+  const article = (id, message) => ({
+    type: "article",
+    id,
+    title: TITLES[id],
+    description: shorten(message),
+    ...THUMB,
+    input_message_content: { message_text: message },
+  });
+
+  const results = [article(target, result)];
+  // Yangi alifbodagi variant faqat boshqacha bo'lsa: "Salom" yoki allaqachon
+  // yangi alifboda yozilgan matnda takror chiqmasin.
+  if (modern !== text && modern !== result) results.push(article("modern", modern));
+
+  return { results, cache_time: 30 };
 }

@@ -57,6 +57,7 @@ function helpText() {
     "Menga istalgan matnni yuboring: lotincha bo'lsa kirillchaga, kirillcha bo'lsa lotinchaga o'girib qaytaraman. Uzun matnlar uchun qulay.",
     "",
     "<b>Bilib qo'ying</b>",
+    "• Popupda yangi lotin alifbosidagi (Ö, Ğ, Ş, Ç) variant ham chiqadi.",
     "• Havolalar, @username va email o'zgarmaydi.",
     "• kompyuter, oktabr, sirk kabi o'zlashma so'zlar ham to'g'ri yoziladi.",
     "• Popupda matn 256 belgigacha. Uzunroq matnni shu yerga yuboring.",

@@ -39,15 +39,17 @@ const L2C_SINGLE = {
   j: "ж", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", q: "қ",
   r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", y: "й", z: "з",
   "'": "ъ",
+  // Yangi alifbo harflari
+  ö: "ў", ğ: "ғ", ş: "ш", ç: "ч",
 };
 const L2C_DIGRAPH = {
   "g'": "ғ", "o'": "ў", sh: "ш", ch: "ч", yo: "ё", yu: "ю", ya: "я", ye: "е",
 };
-const LATIN_VOWELS = new Set(["a", "e", "i", "o", "u"]);
+const LATIN_VOWELS = new Set(["a", "e", "i", "o", "u", "ö"]);
 // "ts" faqat o'zlashma so'zlarda ц bo'ladi (tsirk, stantsiya, kontsert, protsent).
 // Qolgan holatlarda т+с: ketsa → кетса, aytsin → айтсин.
 const TS_AS_TSE = /^(iya|ion|ent|ert)/;
-const LATIN_CONSONANT = /[bcdfghjklmnpqrstvxz]/;
+const LATIN_CONSONANT = /[bcdfghjklmnpqrstvxzğşç]/;
 const L2C_EXCEPTIONS = compileExceptions(LATIN_TO_CYRILLIC);
 
 function upperFirst(s) {
@@ -112,7 +114,7 @@ export function toCyrillic(text) {
   const normalized = text.replace(/[`ʹʻʼʽˊˋ‘’]/g, "'");
   // So'z: harflar + ichidagi apostrof (yoki o'/g' dan keyingi apostrof)
   return normalized.replace(
-    /[A-Za-z](?:[A-Za-z]|'(?=[A-Za-z])|(?<=[oOgG])')*/g,
+    /[A-Za-zÖöĞğŞşÇç](?:[A-Za-zÖöĞğŞşÇç]|'(?=[A-Za-zÖöĞğŞşÇç])|(?<=[oOgG])')*/g,
     latinWordToCyrillic
   );
 }
@@ -134,12 +136,13 @@ function isCyrUpper(ch) {
 
 const C2L_EXCEPTIONS = compileExceptions(CYRILLIC_TO_LATIN);
 
-function cyrillicWordToLatin(word) {
+function cyrillicWordToLatin(word, modern = false) {
   const lower = word.toLowerCase();
+  const table = modern ? C2L_NEW : C2L;
   let out = "";
   let start = 0;
 
-  const ex = findException(lower, C2L_EXCEPTIONS, CYR_VOWELS);
+  const ex = findException(lower, modern ? C2L_EXCEPTIONS_NEW : C2L_EXCEPTIONS, CYR_VOWELS);
   if (ex) {
     out = applyCase(word.slice(0, ex.from.length), ex.to);
     start = ex.from.length;
@@ -148,7 +151,7 @@ function cyrillicWordToLatin(word) {
   for (let i = start; i < word.length; i++) {
     const c = lower[i];
     const prev = lower[i - 1];
-    let lat = C2L[c];
+    let lat = table[c];
     if (lat === undefined) {
       out += word[i];
       continue;
@@ -162,6 +165,8 @@ function cyrillicWordToLatin(word) {
       lat = "y"; // павильон → pavilyon, бульон → bulyon
     } else if (c === "ц" && (i === 0 || !CYR_VOWELS.has(prev))) {
       lat = "s"; // цирк → sirk, станция → stansiya; лекин милиция → militsiya
+    } else if (c === "ҳ" && prev === "с" && !modern) {
+      lat = "'h"; // Исҳоқ → Is'hoq (sh = ш bilan adashmasin; yangi alifboda ş bor, kerak emas)
     }
 
     if (isCyrUpper(word[i]) && lat) {
@@ -174,15 +179,36 @@ function cyrillicWordToLatin(word) {
   return out;
 }
 
-export function toLatin(text) {
+// { modern: true } — yangi lotin alifbosida (Ö, Ğ, Ş, Ç).
+export function toLatin(text, { modern = false } = {}) {
   if (!text) return text;
-  return text.replace(CYRILLIC_WORD, cyrillicWordToLatin);
+  return text.replace(CYRILLIC_WORD, (w) => cyrillicWordToLatin(w, modern));
 }
+
+// ── Yangi lotin alifbosi (2026-yil 21-oktabr qonuni) ───────
+// Oʻ → Ö, Gʻ → Ğ, Sh → Ş, Ch → Ç. Ajratuvchi apostrof (Is'hoq) endi kerak emas → Ishoq.
+const OLD_TO_NEW = /([oOgG])[`ʻʼʽ‘’']|([sS])[`ʻʼʽ‘’'](?=[hH])|([sScC])([hH])/g;
+
+export function toNewLatin(text) {
+  if (!text) return text;
+  return text.replace(OLD_TO_NEW, (m, og, sApos, sc) => {
+    if (og) return og === "o" ? "ö" : og === "O" ? "Ö" : og === "g" ? "ğ" : "Ğ";
+    if (sApos) return sApos;
+    const isUpper = sc === sc.toUpperCase();
+    if (sc.toLowerCase() === "s") return isUpper ? "Ş" : "ş";
+    return isUpper ? "Ç" : "ç";
+  });
+}
+
+const C2L_NEW = { ...C2L, ш: "ş", щ: "ş", ч: "ç", ў: "ö", ғ: "ğ" };
+const C2L_EXCEPTIONS_NEW = compileExceptions(
+  CYRILLIC_TO_LATIN.map(([from, to, strict]) => [from, toNewLatin(to), strict])
+);
 
 // ── Yo'nalishni avtomatik aniqlash ─────────────────────────
 // Matnda kirill harflari ko'p bo'lsa → lotinga, aks holda → kirillga.
 export function isMostlyCyrillic(text) {
-  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  const latin = (text.match(/[A-Za-zÖöĞğŞşÇç]/g) || []).length;
   const cyrillic = (text.match(CYRILLIC_WORD) || []).join("").length;
   return cyrillic > latin;
 }
